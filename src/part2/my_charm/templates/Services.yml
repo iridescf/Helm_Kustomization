@@ -1,0 +1,19 @@
+{{- if .Values.service.port }}
+{{- range $service, $port := .Values.service.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+{{- if or (eq $service "rabbitmq") (eq $service "postgres")}}
+  name: {{ $service }}
+{{- else }}
+  name: {{ $service }}-service
+{{- end }}
+spec:
+  selector:
+    run: {{ $.Chart.Name }}-{{ $service }}
+  ports:
+  - protocol: {{ $.Values.service.protocol }}
+    port: {{ $port }}
+{{- end }}
+{{- end }}

@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingressc
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - myserv.local
+        - myserv2.local
+      secretName: wildcard-tls  
+  rules:
+    - host: myserv.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: session-service
+                port:
+                  number: 8081
+    - host: myserv2.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway-service
+                port:
+                  number: 8087

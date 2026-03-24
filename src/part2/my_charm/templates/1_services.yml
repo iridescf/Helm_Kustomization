@@ -1,0 +1,95 @@
+{{- if .Values.service.port }}
+{{- range $service, $port := .Values.service.port }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    run: {{ $.Chart.Name }}-{{ $service }}
+  name: {{ $.Chart.Name }}-{{ $service }}
+spec:
+  replicas: {{- if eq $service "gateway" }} {{  $.Values.replicaCountgateway }} {{ else }} {{  $.Values.replicaCount  }}{{ end }}
+  selector:
+    matchLabels:
+      run: {{ $.Chart.Name }}-{{ $service }}
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        run: {{ $.Chart.Name }}-{{ $service }}
+    spec:
+      containers:
+{{- if eq $service "booking" }}
+      - image: {{ $.Values.image.repository }}/{{ $service }}:v04
+{{- else if eq $service "loyalty" }}
+      - image: {{ $.Values.image.repository }}/{{ $service }}-serv:v03-do10
+{{- else if eq $service "report" }}
+      - image: {{ $.Values.image.repository }}/{{ $service }}-serc:v02
+{{- else if eq $service "gateway" }}
+      - image: {{ $.Values.image.repository }}/{{ $service }}:v02
+{{- else if eq $service "postgres" }}
+      - image: {{ $.Values.image.repository }}/db:v01
+{{- else if eq $service "rabbitmq" }}
+      - image: {{ $service }}:3-management-alpine
+{{- else }}
+      - image: {{ $.Values.image.repository }}/{{ $service }}-serv:v02
+{{- end }}
+        name: {{ $.Chart.Name }}-{{ $service }}
+        ports:
+        - containerPort: {{ $port }}
+{{- if eq $service "postgres" }}
+        livenessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -p
+            - "5432"
+            - -U
+            - postgres
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        env:
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ $.Chart.Name }}-my-secret
+              key: POSTGRES_PASSWORD
+        resources: {}
+        volumeMounts:
+        - name: volume
+          mountPath: /var/lib/postgresql/data
+          subPath: postgres
+      volumes:
+      - name: volume
+        persistentVolumeClaim:
+          claimName: local-pvc
+{{- else if eq $service "rabbitmq" }}
+        livenessProbe:
+          exec:
+            command:
+            - rabbitmq-diagnostics
+            - -q
+            - status
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          timeoutSeconds: 3
+          failureThreshold: 3
+        resources: {}
+{{- else }}
+        livenessProbe:
+          tcpSocket:
+            port: {{ $port }}
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        envFrom:
+          - configMapRef:
+              name: {{ $.Chart.Name }}-conf-{{ $service }}
+          - secretRef:
+              name: {{ $.Chart.Name }}-my-secret
+        resources: {}
+{{- end }}
+status: {}
+{{- end }}
+{{- end }}

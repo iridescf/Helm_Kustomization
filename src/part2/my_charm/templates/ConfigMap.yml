@@ -1,0 +1,97 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-conf-session
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: '{{ .Values.service.port.postgres }}'
+  POSTGRES_DB: {{ .Values.db_name.users }}
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-conf-hotel
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: '{{ .Values.service.port.postgres }}'
+  POSTGRES_DB: {{ .Values.db_name.hotels }}
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-conf-payment
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: '{{ .Values.service.port.postgres }}'
+  POSTGRES_DB: {{ .Values.db_name.hotels }}
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-conf-loyalty
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: '{{ .Values.service.port.postgres }}'
+  POSTGRES_DB: {{ .Values.db_name.balances }}
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-conf-report
+data:
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: '{{ .Values.service.port.postgres }}'
+  POSTGRES_DB: {{ .Values.db_name.statistics }}
+  RABBIT_MQ_HOST: rabbitmq
+  RABBIT_MQ_PORT: '{{ .Values.service.port.rabbitmq }}'
+  RABBIT_MQ_QUEUE_NAME: messagequeue
+  RABBIT_MQ_EXCHANGE: messagequeue-exchange
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-conf-booking
+data:     
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: '{{ .Values.service.port.postgres }}'
+  POSTGRES_DB: {{ .Values.db_name.reservations }}
+  RABBIT_MQ_HOST: rabbitmq
+  RABBIT_MQ_PORT: '{{ .Values.service.port.rabbitmq }}'
+  RABBIT_MQ_QUEUE_NAME: messagequeue
+  RABBIT_MQ_EXCHANGE: messagequeue-exchange
+  HOTEL_SERVICE_HOST: hotel-service
+  HOTEL_SERVICE_PORT: '{{ .Values.service.port.hotel }}'
+  PAYMENT_SERVICE_HOST: payment-service
+  PAYMENT_SERVICE_PORT: '{{ .Values.service.port.payment }}'
+  LOYALTY_SERVICE_HOST: loyalty-service
+  LOYALTY_SERVICE_PORT: '{{ .Values.service.port.loyalty }}'
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-conf-gateway
+data:
+  SESSION_SERVICE_HOST: session-service
+  SESSION_SERVICE_PORT: '{{ .Values.service.port.session }}'
+  HOTEL_SERVICE_HOST: hotel-service
+  HOTEL_SERVICE_PORT: '{{ .Values.service.port.hotel }}'
+  BOOKING_SERVICE_HOST: booking-service
+  BOOKING_SERVICE_PORT: '{{ .Values.service.port.booking }}'
+  PAYMENT_SERVICE_HOST: payment-service
+  PAYMENT_SERVICE_PORT: '{{ .Values.service.port.payment }}'
+  LOYALTY_SERVICE_HOST: loyalty-service
+  LOYALTY_SERVICE_PORT: '{{ .Values.service.port.loyalty }}'
+  REPORT_SERVICE_HOST: report-service
+  REPORT_SERVICE_PORT: '{{ .Values.service.port.report }}'
